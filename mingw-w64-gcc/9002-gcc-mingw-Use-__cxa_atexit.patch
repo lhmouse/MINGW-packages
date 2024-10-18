@@ -1,0 +1,28 @@
+From 39d2a1c01df4ed59ad163be0f4a203cf51e95c30 Mon Sep 17 00:00:00 2001
+From: LIU Hao <lh_mouse@126.com>
+Date: Fri, 20 Nov 2026 10:35:54 +0800
+Subject: [PATCH 03/10] gcc/mingw: Use `__cxa_atexit`
+
+Signed-off-by: LIU Hao <lh_mouse@126.com>
+---
+ gcc/config/mingw/mingw32.h | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/gcc/config/mingw/mingw32.h b/gcc/config/mingw/mingw32.h
+index 15b899159646..6afa86f58c3c 100644
+--- a/gcc/config/mingw/mingw32.h
++++ b/gcc/config/mingw/mingw32.h
+@@ -264,10 +264,6 @@ do {						         \
+ #undef WINT_TYPE
+ #define WINT_TYPE "short unsigned int"
+ 
+-/* mingw32 atexit function is safe to use in shared libraries.  Use it
+-   to register C++ static destructors.  */
+-#define TARGET_CXX_USE_ATEXIT_FOR_CXA_ATEXIT hook_bool_void_true
+-
+ /* Contains a pointer to type target_ovr_attr defining the target specific
+    overrides of format attributes.  See c-format.h for structure
+    definition.  */
+-- 
+2.56.1
+

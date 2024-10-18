@@ -1,0 +1,29 @@
+From 67d5cb5f096f8cd073ca0e4f001bb6d480242f36 Mon Sep 17 00:00:00 2001
+From: LIU Hao <lh_mouse@126.com>
+Date: Thu, 15 Oct 2026 22:36:36 +0800
+Subject: [PATCH 09/10] mingw-w64: Omit call to `__main()` in `main()`
+
+The call to `__main()` is performed by the CRT before `main()` is entered.
+
+Signed-off-by: LIU Hao <lh_mouse@126.com>
+---
+ gcc/config/i386/mingw-w64.h | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/gcc/config/i386/mingw-w64.h b/gcc/config/i386/mingw-w64.h
+index b9f2fdd25c86..a08bd75aa972 100644
+--- a/gcc/config/i386/mingw-w64.h
++++ b/gcc/config/i386/mingw-w64.h
+@@ -101,3 +101,9 @@ along with GCC; see the file COPYING3.  If not see
+    original mingw32.  */
+ #undef TARGET_LIBC_HAS_FUNCTION
+ #define TARGET_LIBC_HAS_FUNCTION gnu_libc_has_function
++
++/* mingw-w64 CRT provides its own __main and calls it before invoking
++   main.  It's unspecified whether the libgcc one or the mingw-w64 one
++   will be called, but either will be.  */
++#undef HAS_INIT_SECTION
++#define HAS_INIT_SECTION
+-- 
+2.56.1
+
