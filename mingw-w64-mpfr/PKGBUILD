@@ -21,9 +21,9 @@ depends=(
   $([[ ${MSYSTEM} == CLANG* ]] || echo "${MINGW_PACKAGE_PREFIX}-libgcc" )
 )
 makedepends=(
-  "${MINGW_PACKAGE_PREFIX}-autotools"
+  "autotools"
   "${MINGW_PACKAGE_PREFIX}-cc"
-  "${MINGW_PACKAGE_PREFIX}-texinfo"
+  "texinfo"
 )
 source=("https://ftp.gnu.org/gnu/mpfr/${_realname}-${_pkgver}.tar.xz"{,.sig})
 sha256sums=('b67ba0383ef7e8a8563734e2e889ef5ec3c3b898a01d00fa0a6869ad81c6ce01'
@@ -39,6 +39,11 @@ prepare() {
 build() {
   msg2 "Building static"
   mkdir -p "build-${MSYSTEM}-static" && cd "build-${MSYSTEM}-static"
+
+  if [[ "${CARCH}" == "x86_64" || "${CARCH}" == "i686" ]]; then
+    export CFLAGS+=' -masm=att'
+    export CXXFLAGS+=' -masm=att'
+  fi
 
   CPPFLAGS+=" -DGMP_STATICLIB" \
   ../${_realname}-${_pkgver}/configure \

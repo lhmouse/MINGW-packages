@@ -47,6 +47,7 @@ pkgver() {
 
 prepare() {
   cd "${_realname}"
+  git clean -fx
   rm -f src/iscygpty.{c,h} || true
   git apply "${srcdir}"/001-mintty-cygpty-isatty.patch
   git apply "${srcdir}"/002-fix-pkg-config-file.patch

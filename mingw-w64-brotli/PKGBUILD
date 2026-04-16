@@ -5,7 +5,7 @@ _realname=brotli
 pkgbase="mingw-w64-${_realname}"
 pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}"
-  $([[ ${MSYSTEM} == MINGW* ]] || echo "${MINGW_PACKAGE_PREFIX}-brotli-testdata")
+  $(true || echo "${MINGW_PACKAGE_PREFIX}-brotli-testdata")
 )
 pkgver=1.2.1
 pkgrel=2
