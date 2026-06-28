@@ -3,9 +3,8 @@
 _realname=headers
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
-pkgver=14.0.0.r777.g38da246f8
-pkgrel=2
-_commit='38da246f8b5ba7bf4a8c7f01fca63febd2de53a1'
+pkgver=14.0.0.r778.g62edbdba5
+pkgrel=1
 pkgdesc='MinGW-w64 headers for Windows (mingw-w64)'
 arch=('any')
 mingw_arch=('mingw32' 'mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -17,12 +16,21 @@ makedepends=('git')
 provides=("${MINGW_PACKAGE_PREFIX}-${_realname}-git=${pkgver}")
 conflicts=("${MINGW_PACKAGE_PREFIX}-${_realname}-git")
 replaces=("${MINGW_PACKAGE_PREFIX}-${_realname}-git")
-source=("mingw-w64"::"git+https://git.code.sf.net/p/mingw-w64/mingw-w64#commit=$_commit")
-sha256sums=('d0ea6ec2d56a34e37f16274873926cea86c1159b1b910d33140f7b7bba2af661')
+source=("mingw-w64"::"git+https://git.code.sf.net/p/mingw-w64/mingw-w64#branch=master"
+        9004-headers-crt-Copy-clock-and-nanosleep-from-winpthread.patch)
+sha256sums=('SKIP'
+            'e40893716e412a363ca8e6acd00413733013caaf25782f9f37f9ccd677185621')
 
 pkgver() {
   cd mingw-w64
-  git describe --long ${_commit} | sed 's/\([^-]*-g\)/r\1/;s/-/./g;s/^v//g'
+  git describe --long HEAD | sed 's/\([^-]*-g\)/r\1/;s/-/./g;s/^v//g'
+}
+
+prepare() {
+  cd mingw-w64
+
+  git apply \
+    "${srcdir}"/9004-headers-crt-Copy-clock-and-nanosleep-from-winpthread.patch
 }
 
 build() {
@@ -47,7 +55,7 @@ package() {
   cd "build-${MSYSTEM}"
   make DESTDIR="${pkgdir}" install
 
-  rm -v "${pkgdir}"${MINGW_PREFIX}/include/pthread_{signal,time,unistd}.h
+  rm -v "${pkgdir}"${MINGW_PREFIX}/include/pthread_{signal,unistd}.h
 
   cd "${srcdir}/mingw-w64"
 
