@@ -3,9 +3,8 @@
 _realname=crt
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
-pkgver=14.0.0.r777.g38da246f8
-pkgrel=2
-_commit='38da246f8b5ba7bf4a8c7f01fca63febd2de53a1'
+pkgver=14.0.0.r815.g997da4720
+pkgrel=1
 pkgdesc='MinGW-w64 CRT for Windows (mingw-w64)'
 arch=('any')
 mingw_arch=('mingw32' 'mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -22,12 +21,26 @@ provides=("${MINGW_PACKAGE_PREFIX}-${_realname}-git=${pkgver}")
 conflicts=("${MINGW_PACKAGE_PREFIX}-${_realname}-git")
 replaces=("${MINGW_PACKAGE_PREFIX}-${_realname}-git")
 options=('!strip')
-source=("mingw-w64"::"git+https://git.code.sf.net/p/mingw-w64/mingw-w64#commit=$_commit")
-sha256sums=('d0ea6ec2d56a34e37f16274873926cea86c1159b1b910d33140f7b7bba2af661')
+source=("mingw-w64"::"git+https://git.code.sf.net/p/mingw-w64/mingw-w64#branch=master"
+        9003-crt-Implement-standard-conforming-termination-suppor.patch
+        9004-headers-crt-Copy-clock-and-nanosleep-from-winpthread.patch)
+sha256sums=('SKIP'
+            '057f006114e78eaea4ba4d0c5b3ff1843004b67d1460901372af3e1943ae9353'
+            'ca195f47fd350934f6f72f7ac18f58382a538ba9837962cc67c3b890da87b5cb')
 
 pkgver() {
   cd mingw-w64
-  git describe --long ${_commit} | sed 's/\([^-]*-g\)/r\1/;s/-/./g;s/^v//g'
+  git describe --long HEAD | sed 's/\([^-]*-g\)/r\1/;s/-/./g;s/^v//g'
+}
+
+prepare() {
+  cd mingw-w64
+
+  git apply \
+    "${srcdir}/9003-crt-Implement-standard-conforming-termination-suppor.patch" \
+    "${srcdir}/9004-headers-crt-Copy-clock-and-nanosleep-from-winpthread.patch"
+
+  (cd mingw-w64-crt && autoreconf)
 }
 
 build() {
@@ -76,6 +89,7 @@ build() {
   ../mingw-w64/mingw-w64-crt/configure \
     --prefix=${MINGW_PREFIX} \
     --disable-dependency-tracking \
+    --enable-experimental=all \
     "${_extra_config[@]}"
 
   make
